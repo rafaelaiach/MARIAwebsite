@@ -213,14 +213,25 @@ document.querySelectorAll('[data-ba]').forEach((frame) => {
       set(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)).toFixed(1));
     });
     range.addEventListener('focus', () => open(p));
+    // phones: a finger sliding across the photo moves the split at once (vertical moves still scroll the page)
+    const fromX = (e) => { const r = p.getBoundingClientRect(); set(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)).toFixed(1)); };
+    let drag = false;
+    p.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' || wide.matches) return; drag = true; p.classList.remove('is-hint'); fromX(e); });
+    p.addEventListener('pointermove', (e) => { if (drag) fromX(e); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => p.addEventListener(t, () => { drag = false; }));
   });
-  // phones: arrows and counter for the sideways carousel
-  const at = () => Math.round(deck.scrollLeft / (panels[0].offsetWidth + 12));
-  const go = (d) => { const i = Math.max(0, Math.min(panels.length - 1, at() + d)); deck.scrollTo({ left: panels[i].offsetLeft - deck.offsetLeft - (deck.clientWidth - panels[i].offsetWidth) / 2, behavior: 'smooth' }); };
-  const prev = document.querySelector('[data-deck-prev]'), next = document.querySelector('[data-deck-next]');
-  if (prev) prev.addEventListener('click', () => go(-1));
-  if (next) next.addEventListener('click', () => go(1));
-  deck.addEventListener('scroll', () => { if (count) count.textContent = `${at() + 1} / ${panels.length}`; }, { passive: true });
+  // phones: each pair sweeps once when it comes into view, to show that it can be slid
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      if (!en.isIntersecting || wide.matches) return;
+      io.unobserve(en.target);
+      const p = en.target, r = p.querySelector('[data-ba-range]');
+      const to = (v, ms) => setTimeout(() => { if (p.classList.contains('is-hint')) { r.value = v; p.style.setProperty('--pos', v + '%'); } }, ms);
+      p.classList.add('is-hint'); to(28, 250); to(68, 1150); to(50, 2050);
+      setTimeout(() => p.classList.remove('is-hint'), 3000);
+    }), { threshold: 0.6 });
+    panels.forEach((p) => io.observe(p));
+  }
 })();
 
 /* phones: the call bar shows after the top photo and hides on the contact section */

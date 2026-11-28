@@ -629,21 +629,21 @@ body.lb-open { overflow: hidden; }
 .bad-panel .ba-range { z-index: 2; cursor: ew-resize; }
 .bad-nav { display: none; }
 
-/* phones and tablets: one pair per screen, swiped sideways; the photo itself is the slider */
+/* phones and tablets: the pairs stacked one under the other; sliding a finger across a photo moves its split
+   straight away (no tap first), scrolling up and down still scrolls the page */
 @media (max-width: 760px) {
-  .bad-deck { height: auto; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 6px;
-    scrollbar-width: none; align-items: flex-start; }
-  .bad-deck::-webkit-scrollbar { display: none; }
-  .bad-panel, .bad-panel.is-on { flex: 0 0 86%; height: auto; aspect-ratio: 2 / 3; max-height: 72svh; scroll-snap-align: center; box-shadow: none; transform: none; cursor: default; border-radius: 4px; }
+  .bad-deck { height: auto; flex-direction: column; gap: 14px; margin: 0 calc(-1 * var(--gutter)); }
+  .bad-panel, .bad-panel.is-on { flex: none; width: 100%; height: auto; aspect-ratio: var(--ar); max-height: 78svh; box-shadow: none; transform: none;
+    cursor: default; border-radius: 0; touch-action: pan-y; }
   .bad-panel + .bad-panel { margin-left: 0; }
   .bad-panel .ba-img { filter: none !important; }
   .bad-panel .ba-tag, .bad-cap, .bad-panel .ba-handle span { opacity: 1 !important; }
   .bad-panel .ba-handle { background: #fff !important; }
-  .bad-panel .ba-range { pointer-events: auto !important; }
+  .bad-panel .ba-range { pointer-events: none !important; }
   .bad-v { display: none; }
   .bad-cap { padding: 40px 14px 12px; }
   .bad-place { font-size: 1.1rem; }
   .bad-what { font-size: 12px; }
-  .bad-nav { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 14px; font-size: 13px; color: var(--muted); }
-  .bad-nav button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); font-size: 16px; color: var(--ink); }
+  .bad-panel.is-hint { transition: none; }
+  .bad-panel.is-hint .ba-before, .bad-panel.is-hint .ba-handle { transition: clip-path .9s var(--ease), left .9s var(--ease); }
 }

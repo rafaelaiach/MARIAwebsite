@@ -497,7 +497,7 @@ home_body = f"""
 <section class="bad wrap" aria-labelledby="ba-t">
   <div class="section-head">
     <h2 class="section-title reveal" id="ba-t">Avant, <em>après.</em></h2>
-    <p class="section-intro reveal">Passez sur une photo, puis faites glisser pour voir la transformation.</p>
+    <p class="section-intro reveal">Faites glisser sur une photo pour voir la transformation.</p>
   </div>
   <div class="bad-deck reveal" data-deck>{{BA_PANELS}}</div>
   <div class="bad-nav" aria-hidden="true"><button type="button" data-deck-prev>←</button><span data-deck-count>1 / 7</span><button type="button" data-deck-next>→</button></div>
