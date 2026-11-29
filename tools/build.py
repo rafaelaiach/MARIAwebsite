@@ -115,7 +115,7 @@ GARDENS = [
 # ---------------------------------------------------------------- Google reviews
 GOOGLE_URL = "https://maps.google.com/?cid=16784605813823550657"   # her Google Business Profile
 GOOGLE_RATING = "5,0"
-GOOGLE_COUNT = 24
+GOOGLE_COUNT = 26
 # What clients mention most (topics Google extracts from her reviews, with their counts, Nov. 2026)
 REVIEW_TOPICS = [("Suivi de chantier", 6), ("Ponctualité", 4), ("Optimisation de l'espace", 3),
                  ("Respect des délais", 3), ("Rénovation d'appartement", 3), ("Idées innovantes", 3),
