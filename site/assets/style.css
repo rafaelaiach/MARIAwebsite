@@ -627,13 +627,26 @@ body.lb-open { overflow: hidden; }
 .bad-what { font-size: 13px; opacity: .85; flex: 1 1 auto; }
 .bad-link { pointer-events: auto; font-size: 13px; font-weight: 600; color: #fff; border-bottom: 1px solid rgba(255,255,255,.6); padding-bottom: 1px; }
 .bad-panel .ba-range { z-index: 2; cursor: ew-resize; }
-.bad-nav { display: none; }
+.bad-nav, .bad-list { display: none; }
+@keyframes bad-in { from { opacity: 0; } }
 
 /* phones and tablets: the pairs stacked one under the other; sliding a finger across a photo moves its split
    straight away (no tap first), scrolling up and down still scrolls the page */
 @media (max-width: 760px) {
-  .bad-deck { height: auto; flex-direction: column; gap: 14px; margin: 0 calc(-1 * var(--gutter)); }
-  .bad-panel, .bad-panel.is-on { flex: none; width: 100%; height: auto; aspect-ratio: var(--ar); max-height: 78svh; box-shadow: none; transform: none;
+  .bad-deck { height: auto; flex-direction: column; margin: 0 calc(-1 * var(--gutter)); }
+  .bad-panel:not(.is-on) { display: none; }
+  .bad-panel.is-on { animation: bad-in .45s var(--ease); }
+  .bad-list { display: block; margin-top: 18px; border-top: 1px solid var(--line); }
+  .bad-item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line);
+    background: none; text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+  .bad-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 3px; flex: none; }
+  .bad-item span { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .bad-item b { font: 500 1.05rem/1.2 var(--serif); }
+  .bad-item small { font-size: 12px; color: var(--muted); }
+  .bad-item i { font-style: normal; color: var(--muted); }
+  .bad-item.is-on { opacity: .45; }
+  .bad-item.is-on i::before { content: "• "; }
+  .bad-panel, .bad-panel.is-on { flex: none; width: 100%; height: auto; aspect-ratio: var(--ar); max-height: 62svh; box-shadow: none; transform: none;
     cursor: default; border-radius: 0; touch-action: pan-y; }
   .bad-panel + .bad-panel { margin-left: 0; }
   .bad-panel .ba-img { filter: none !important; }

@@ -500,7 +500,7 @@ home_body = f"""
     <p class="section-intro reveal">Faites glisser sur une photo pour voir la transformation.</p>
   </div>
   <div class="bad-deck reveal" data-deck>{{BA_PANELS}}</div>
-  <div class="bad-nav" aria-hidden="true"><button type="button" data-deck-prev>←</button><span data-deck-count>1 / 7</span><button type="button" data-deck-next>→</button></div>
+  <div class="bad-list" role="list">{{BA_LIST}}</div>
 </section>
 
 <section class="approach" id="approche" aria-labelledby="approche-t">
@@ -605,7 +605,13 @@ BA_PANELS = "".join(
     f'<figcaption class="bad-cap"><span class="bad-place">{E(x["place"])}</span><span class="bad-what">{E(x["caption"])}</span>'
     f'<a class="bad-link" href="/projets/{x["slug"]}/">Voir le projet <span aria-hidden="true">→</span></a></figcaption></figure>'
     for i, x in enumerate(BA_PAIRS))
-home_body = home_body.replace("{BA_PANELS}", BA_PANELS).replace("1 / 7", f"1 / {len(BA_PAIRS)}")
+# phones: one pair shown, the others listed underneath; tapping one shows it
+BA_LIST = "".join(
+    f'<button type="button" role="listitem" class="bad-item{' is-on' if i == 0 else ''}" data-pick="{i}">'
+    f'<img src="/img/{x["key"]}-after-2000.webp" alt="" loading="lazy" decoding="async">'
+    f'<span><b>{E(x["place"])}</b><small>{E(x["caption"])}</small></span><i aria-hidden="true">→</i></button>'
+    for i, x in enumerate(BA_PAIRS))
+home_body = home_body.replace("{BA_PANELS}", BA_PANELS).replace("{BA_LIST}", BA_LIST)
 
 write("/", layout(
     title="Maria Aiach, architecte DPLG à Paris · Rénovation d'appartements",

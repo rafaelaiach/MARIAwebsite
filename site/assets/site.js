@@ -220,9 +220,20 @@ document.querySelectorAll('[data-ba]').forEach((frame) => {
     p.addEventListener('pointermove', (e) => { if (drag) fromX(e); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => p.addEventListener(t, () => { drag = false; }));
   });
+  // phones: only the chosen pair is shown; the list underneath picks another one
+  const items = [...document.querySelectorAll('[data-pick]')];
+  items.forEach((b) => b.addEventListener('click', () => {
+    const p = panels[+b.dataset.pick];
+    panels.forEach((x) => x.classList.toggle('is-on', x === p));
+    items.forEach((x) => x.classList.toggle('is-on', x === b));
+    const top = deck.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight * 0.4) window.scrollBy({ top: top - 80, behavior: 'smooth' });
+    if (io) { p.classList.remove('is-hint'); io.observe(p); }
+  }));
   // phones: each pair sweeps once when it comes into view, to show that it can be slid
+  let io;
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => es.forEach((en) => {
+    io = new IntersectionObserver((es) => es.forEach((en) => {
       if (!en.isIntersecting || wide.matches) return;
       io.unobserve(en.target);
       const p = en.target, r = p.querySelector('[data-ba-range]');
