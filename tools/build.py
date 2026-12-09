@@ -128,6 +128,31 @@ REVIEW_SUMMARY = ("Ses clients saluent un suivi de chantier rigoureux, des déla
                   "et des solutions ingénieuses pour tirer parti de chaque mètre carré. "
                   "Plusieurs lui ont confié leur rénovation depuis l'étranger, en toute sérénité.")
 
+# ---------------------------------------------------------------- art: works she sent herself
+# Her exhibition in the shared garden's windows (the artist on show changes every week or two).
+# Each work: (photo in originaux/art/<folder>/, crop box in pixels on that photo (None = whole photo), alt text).
+# The crop keeps only the drawing: no frame, no mount, no red background. Colours are not touched.
+ART_EXPO = dict(
+    folder="expo-jardin-2026-12",
+    intro="Les dessins exposés dans les vitrines du jardin partagé de la rue de l'Amiral Roussin, à partir du vendredi 11 décembre 2026.",
+    video=("art-carnet-de-dessins", 1.0, "Le carnet de dessins"),   # videos/<name>.mp4, second of its still, caption
+    works=[
+        ("01.jpg", (315, 310, 1235, 1640), "Portrait de femme coiffée de cosses de petits pois"),
+        ("04.jpg", (300, 270, 1245, 1615), "La devanture du restaurant Le Petit Zinc"),
+        ("06.jpg", (300, 308, 1222, 1640), "Portrait de mandrill"),
+        ("07.jpg", (283, 276, 1216, 1600), "Escalier en colimaçon sous des voûtes"),
+        ("08.jpg", (142, 212, 1366, 1780), "Façade Art nouveau à Paris"),
+        ("03.jpg", (290, 285, 1218, 1635), "Porte d'immeuble ornée de deux statues"),
+        ("05.jpg", (288, 305, 1212, 1636), "Guépard couché"),
+        ("02.jpg", (285, 275, 1225, 1600), "Grille en fer forgé sous une voûte"),
+        ("10.jpg", None, "Quai de gare sous une verrière"),
+        ("11.jpg", (114, 212, 1366, 1810), "Saint François et l'oiseau bleu"),
+        ("09.jpg", None, "Rayons de soleil sur la montagne"),
+        ("12.jpg", (250, 312, 1236, 1686), "Girafe"),
+        ("13.jpg", (292, 314, 1234, 1703), "Chèvre"),
+    ],
+)
+
 HERO = [  # (project slug, item index, focal point on phones) : the opening slideshow.
     # Chosen only on how attractive the photo is full screen: light, space, finishes.
     # Rue Oudinot's large living room always first (asked by Raf on 2026-11-25).
@@ -544,9 +569,36 @@ home_body = f"""
 </section>
 """
 
-ART_ITEMS = items_of("copie-de-je-me-presente-1")
+def art_work(folder, name, box, alt):
+    """One of her drawings, cut out of her photo of it (frame and background removed), as site photos."""
+    import base64, io
+    from PIL import Image, ImageOps
+    src = ROOT / "originaux" / "art" / folder / name
+    im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+    if box:
+        im = im.crop(box)
+    file = f"art-{folder}-{Path(name).stem}"
+    for width in (1000, 2000):
+        dst = SITE / "img" / f"{file}-{width}.webp"
+        if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+            out = im if im.width <= width else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+            out.save(dst, "WEBP", quality=90, method=6)
+    tiny = im.resize((24, max(1, round(im.height * 24 / im.width))))
+    buf = io.BytesIO(); tiny.save(buf, "WEBP", quality=40)
+    return dict(idx=-1, file=file, w=im.width, h=im.height, cap=alt, plan=False,
+                lqip="data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode())
+
+
+EXPO_ITEMS = [art_work(ART_EXPO["folder"], *w) for w in ART_EXPO["works"]]
+EXPO_VIDEO = video_still(ART_EXPO["video"][0], ART_EXPO["video"][1]) if ART_EXPO.get("video") else None
+def art_alt(it):
+    return f"Dessin de Maria Aiach : {it['cap']}" if it["idx"] == -1 and it["cap"] else "Œuvre de Maria Aiach"
+
+
+OLD_ART_ITEMS = items_of("copie-de-je-me-presente-1")
+ART_ITEMS = EXPO_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
 if ART_ITEMS:
-    strip = "".join(f'<li>{img(it, "(max-width:760px) 60vw, 22vw", alt="Œuvre de Maria Aiach")}</li>' for it in ART_ITEMS[:14])
+    strip = "".join(f'<li>{img(it, "(max-width:760px) 60vw, 22vw", alt=art_alt(it))}</li>' for it in ART_ITEMS[:14])
     home_body += f"""
 <section class="art-teaser" aria-labelledby="art-t">
   <div class="wrap section-head">
@@ -669,7 +721,26 @@ for i, g in enumerate(GARDENS):
     detail_page(g, "/paysages/", i, GARDENS, "Espaces paysagers")
 
 # ---- art page
-art_figs = "".join(f'<figure class="m-item reveal"><button class="g-open" type="button" data-lb-item>{img(it, "(max-width:760px) 50vw, 25vw", alt="Œuvre de Maria Aiach")}</button></figure>' for it in ART_ITEMS)
+def art_figs(items):
+    return "".join(f'<figure class="m-item reveal"><button class="g-open" type="button" data-lb-item>{img(it, "(max-width:760px) 50vw, 25vw", alt=art_alt(it))}</button></figure>' for it in items)
+
+
+expo_video = ""
+if EXPO_VIDEO:
+    v = EXPO_VIDEO
+    expo_video = (f'<figure class="g-video art-video reveal"><video controls playsinline preload="none" width="{v["w"]}" height="{v["h"]}" '
+                  f'poster="/img/{v["file"]}-1000.webp" style="aspect-ratio:{v["w"]}/{v["h"]}" aria-label="Vidéo : {E(ART_EXPO["video"][2])}">'
+                  f'<source src="{v["src"]}" type="video/mp4"></video><figcaption>{E(ART_EXPO["video"][2])}</figcaption></figure>')
+expo_html = f"""
+<section class="art-expo wrap" id="exposition" aria-labelledby="expo-t">
+  <h2 class="section-title reveal" id="expo-t">L'exposition <em>du jardin</em></h2>
+  <p class="section-intro reveal">{E(ART_EXPO["intro"])} <a href="/paysages/jardin-partage-rue-de-l-amiral-roussin/">Découvrir le jardin</a></p>
+</section>
+<section class="masonry wrap" data-lb-group aria-label="Dessins exposés au jardin">{art_figs(EXPO_ITEMS)}</section>
+<section class="wrap art-video-wrap" aria-label="Vidéo">{expo_video}</section>
+<section class="art-expo wrap" aria-labelledby="autres-t">
+  <h2 class="section-title reveal" id="autres-t">Autres <em>œuvres</em></h2>
+</section>""" if EXPO_ITEMS else ""
 write("/art/", layout(
     title="L'art · Maria Aiach, architecte",
     description_text="Dessin, peinture, sculpture, céramique, aquarelle et photographie : les œuvres de Maria Aiach, architecte DPLG à Paris.",
@@ -683,7 +754,8 @@ write("/art/", layout(
     <p class="quote">« L'extraordinaire se trouve sur le chemin des gens ordinaires. » <span>Paulo Coelho</span></p>
   </div>
 </section>
-<section class="masonry wrap" data-lb-group aria-label="Œuvres">{art_figs}</section>
+{expo_html}
+<section class="masonry wrap" data-lb-group aria-label="Œuvres">{art_figs(OLD_ART_ITEMS)}</section>
 """))
 
 # ---- legal notice

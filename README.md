@@ -51,6 +51,15 @@ Mettre le fichier dans `videos/<slug du projet>.mp4`, puis dans `PROJECTS` donne
 `video=<seconde de l'image d'aperçu>`. Un projet sans photo prend cette image comme couverture.
 La fabrication copie la vidéo dans `site/video/`.
 
+### Ajouter des dessins (page Art)
+Mettre les photos de Maria dans `originaux/art/<dossier>/`, puis les lister dans `ART_EXPO` en haut de
+`tools/build.py`, chacune avec son cadrage en pixels (pour enlever le cadre et le fond) et une courte description
+(texte lu par Google et les lecteurs d'écran, pas affiché). Les couleurs ne sont pas retouchées.
+Les dessins de l'exposition du jardin partagé passent en premier sur la page Art et dans le bandeau de l'accueil.
+
+### QR code
+`qrcode/` : QR code vers https://mariaaiacharchitecte.fr/art/ (PNG, SVG) et une affiche A4 à imprimer (PDF).
+
 ### Avant / après
 Les paires de l'accueil sont décrites dans `data/before_after.json` (les meilleures en premier) ;
 les photos `site/img/ba-*` sont découpées et alignées par `tools/before_after.py` et `tools/align_ba.py`.
@@ -61,7 +70,7 @@ les photos `site/img/ba-*` sont découpées et alignées par `tools/before_after
 |---|---|
 | `site/` | Le site fini, publié tel quel : pages HTML, photos (`img/`), vidéos, polices, style (`assets/`) |
 | `data/` | Textes et listes de photos lus sur l'ancien site Wix, paires avant/après, mesures de netteté |
-| `videos/` | Vidéos envoyées par Maria (Lacretelle, Marcadet, Eugène Gibez) |
+| `videos/` | Vidéos envoyées par Maria (Lacretelle, Marcadet, Eugène Gibez, carnet de dessins) |
 | `originaux/` | Photos originales de Maria : `raw/` brute, `enhanced/` nettoyée, à la racine la version utilisée |
 | `cache/`, `work/` | Fichiers de travail, non enregistrés dans git (recréés par les outils) |
 
@@ -85,4 +94,5 @@ Outils (`tools/`) :
 - Rue Marcadet et rue Eugène Gibez : surface, année, durée et vrai texte de présentation.
 - Avis Google complets : coller les textes depuis sa page Google dans `REVIEWS`.
 - Page Mentions légales : elle indique Netlify comme hébergeur, alors que le site est publié par GitHub Pages.
+- Page Art : la phrase sur l'exposition au jardin (11 décembre 2026) est datée ; à changer à la prochaine exposition.
 - Vérifier que le site est déclaré dans Google Search Console, avec `sitemap.xml`.
