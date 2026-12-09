@@ -1,9 +1,12 @@
 # Site de Maria Aiach, architecte DPLG
 
-Nouveau site, reconstruit à partir du site Wix (mariaaiach.wixsite.com/monsite) :
-mêmes textes, mêmes photos, les photos trop sombres éclaircies de façon naturelle.
+Site vitrine de Maria Aiach, reconstruit à partir de son ancien site Wix
+(mariaaiach.wixsite.com/monsite) : mêmes textes, mêmes photos, rendues plus nettes et plus lumineuses
+de façon naturelle.
 
-## Le voir
+En ligne sur **https://mariaaiacharchitecte.fr** (domaine acheté le 25/11/2026).
+
+## Le voir sur l'ordinateur
 
 Dans un terminal ouvert dans ce dossier :
 
@@ -14,22 +17,72 @@ python -m http.server 8090
 
 Puis ouvrir http://127.0.0.1:8090 dans Chrome.
 
+## Mettre en ligne
+
+Le site est publié par GitHub Pages, gratuitement, sans étape de fabrication :
+chaque envoi (push) sur la branche `main` publie le dossier `site/` tel quel
+(`.github/workflows/pages.yml`). `netlify.toml` permet aussi de le publier sur Netlify si besoin.
+
+## Modifier le site
+
+Presque tout se règle en haut de `tools/build.py`, puis on relance la fabrication :
+
+```
+python tools/build.py
+```
+
+| Quoi | Où, dans `tools/build.py` |
+|---|---|
+| Téléphone, e-mail, adresse, SIRET | `PHONE`, `EMAIL`, `ADDRESS`, `SIRET` |
+| Projets : ordre, nom, lieu, surface, année, durée, type, phrase courte, photo de couverture | `PROJECTS` (les plus beaux en premier) |
+| Nombre de projets sur l'accueil avant « Voir tous les projets » | `SHOWN` (9) |
+| Diaporama d'ouverture | `HERO` (le grand séjour de la rue Oudinot toujours en premier) |
+| Espaces paysagers | `GARDENS` |
+| Avis Google : note, nombre, sujets, résumé, avis complets | `GOOGLE_RATING`, `GOOGLE_COUNT`, `REVIEW_TOPICS`, `REVIEW_SUMMARY`, `REVIEWS` |
+
+Règles gardées :
+- Les avis complets (`REVIEWS`) ne contiennent que des textes collés mot pour mot depuis sa page Google.
+  `REVIEW_SUMMARY` est un résumé écrit par nous : jamais présenté comme une citation.
+- Les photos originales envoyées par Maria sont montrées sans retouche de couleur.
+- Une photo ou un fichier CSS/JS modifié change d'adresse (`?v=…`) : les navigateurs ne gardent jamais l'ancien.
+
+### Ajouter une vidéo
+Mettre le fichier dans `videos/<slug du projet>.mp4`, puis dans `PROJECTS` donner au projet
+`video=<seconde de l'image d'aperçu>`. Un projet sans photo prend cette image comme couverture.
+La fabrication copie la vidéo dans `site/video/`.
+
+### Avant / après
+Les paires de l'accueil sont décrites dans `data/before_after.json` (les meilleures en premier) ;
+les photos `site/img/ba-*` sont découpées et alignées par `tools/before_after.py` et `tools/align_ba.py`.
+
 ## Ce qu'il y a dedans
 
 | Dossier / fichier | Rôle |
 |---|---|
-| `site/` | Le site fini, à mettre en ligne tel quel (pages HTML, photos, style) |
-| `tools/build.py` | Fabrique toutes les pages. Les projets, leurs textes courts et les photos de couverture sont en haut du fichier |
-| `tools/images.py` | Télécharge les photos depuis Wix et éclaircit celles qui sont trop sombres |
-| `data/` | Textes et listes de photos lus sur l'ancien site |
-| `cache/` | Photos d'origine (pas besoin de les mettre en ligne) |
+| `site/` | Le site fini, publié tel quel : pages HTML, photos (`img/`), vidéos, polices, style (`assets/`) |
+| `data/` | Textes et listes de photos lus sur l'ancien site Wix, paires avant/après, mesures de netteté |
+| `videos/` | Vidéos envoyées par Maria (Lacretelle, Marcadet, Eugène Gibez) |
+| `originaux/` | Photos originales de Maria : `raw/` brute, `enhanced/` nettoyée, à la racine la version utilisée |
+| `cache/`, `work/` | Fichiers de travail, non enregistrés dans git (recréés par les outils) |
 
-Après un changement dans `tools/build.py` : `python tools/build.py`.
+Outils (`tools/`) :
 
-## Avant la mise en ligne
+| Fichier | Rôle |
+|---|---|
+| `build.py` | Fabrique toutes les pages de `site/` |
+| `source.py` | Transforme ce qui a été lu sur Wix (`data/raw/`) en `data/source.json` |
+| `images.py` | Télécharge les photos depuis Wix, en WebP 1000 et 2000 px, éclaircit celles trop sombres |
+| `upscale.py`, `compare_page.py` | Rend les petites photos nettes avec Real-ESRGAN (IA) et montre un comparatif |
+| `enhance_original.py` | Nettoie une photo originale de Maria (compression WhatsApp, exposition, balance des blancs) |
+| `calm_wood.py` | Calme un parquet trop orange sans toucher au reste de la photo |
+| `before_after.py`, `align_ba.py` | Prépare et aligne les paires avant/après |
+| `sharpness.py` | Mesure la netteté de chaque photo |
+| `phone_shots.py` | Capture d'une page entière vue sur téléphone (serveur local lancé) |
+| `review.py` | Affiche le texte et le nombre de photos de chaque page, pour vérifier |
 
-1. Choisir un nom de domaine (par exemple maria-aiach-architecte.fr) et le mettre dans `DOMAIN`, en haut de `tools/build.py`, puis relancer la fabrication.
-2. Héberger le dossier `site/` : Netlify, Vercel, Cloudflare Pages ou GitHub Pages le font gratuitement.
-3. Compléter l'hébergeur dans la page Mentions légales.
-4. Déclarer le site dans Google Search Console et y envoyer `sitemap.xml`.
-5. Créer une fiche Google Business Profile « Maria Aiach, architecte » : c'est elle qui fait apparaître le nom dans Google Maps et en haut des résultats.
+## Reste à faire
+
+- Rue Marcadet et rue Eugène Gibez : surface, année, durée et vrai texte de présentation.
+- Avis Google complets : coller les textes depuis sa page Google dans `REVIEWS`.
+- Page Mentions légales : elle indique Netlify comme hébergeur, alors que le site est publié par GitHub Pages.
+- Vérifier que le site est déclaré dans Google Search Console, avec `sitemap.xml`.
