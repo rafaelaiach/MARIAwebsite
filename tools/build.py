@@ -153,6 +153,30 @@ ART_EXPO = dict(
     ],
 )
 
+# Other recent drawings she sent (not in the garden exhibition): same format as ART_EXPO["works"].
+# Duplicates left out (the same drawing photographed several times, or in a round mount): one photo per drawing.
+ART_RECENT = dict(
+    folder="dessins-2026-12",
+    works=[
+        ("18.jpg", (210, 146, 1015, 1488), "Bœuf musqué"),
+        ("17.jpg", (215, 162, 1019, 1503), "Macaque sous la neige"),
+        ("21.jpg", (185, 134, 989, 1490), "Portrait d'un chef amérindien en coiffe de plumes"),
+        ("14.jpg", (31, 69, 1435, 1362), "Ara bleu peint sur une feuille de ginkgo, dans un cadre rond doré"),
+        ("23.jpg", (174, 82, 1021, 1509), "Deux enfants des Andes en costume traditionnel"),
+        ("31.jpg", (181, 75, 1062, 1539), "Cardinal sur une branche"),
+        ("20.jpg", (221, 166, 1027, 1503), "Gélada, de face"),
+        ("30.jpg", (46, 167, 1537, 1058), "Quatre oiseaux en feuilles d'automne sur un fil"),
+        ("32.jpg", None, "Martin-pêcheur sur une branche"),
+        ("15.jpg", (0, 53, 1300, 1584), "Pigeon couronné peint sur une feuille de ginkgo, dans un cadre rond doré"),
+        ("28.jpg", (712, 186, 1074, 798), "Fenêtre en forme de cœur sur un mur rose"),
+        ("24.jpg", (379, 400, 875, 1242), "Jeune fille des Andes en costume traditionnel"),
+        ("19.jpg", (218, 127, 1043, 1488), "Gélada, de trois quarts"),
+        ("16.jpg", (34, 80, 1401, 1499), "Guêpier vert peint sur une feuille de ginkgo, dans un cadre rond doré"),
+        ("33.jpg", (155, 158, 1035, 1424), "Calao terrestre, de face"),
+        ("27.jpg", (311, 298, 942, 1358), "Lettrine enluminée ornée d'une tête couronnée"),
+    ],
+)
+
 HERO = [  # (project slug, item index, focal point on phones) : the opening slideshow.
     # Chosen only on how attractive the photo is full screen: light, space, finishes.
     # Rue Oudinot's large living room always first (asked by Raf on 2026-11-25).
@@ -590,13 +614,14 @@ def art_work(folder, name, box, alt):
 
 
 EXPO_ITEMS = [art_work(ART_EXPO["folder"], *w) for w in ART_EXPO["works"]]
+RECENT_ITEMS = [art_work(ART_RECENT["folder"], *w) for w in ART_RECENT["works"]]
 EXPO_VIDEO = video_still(ART_EXPO["video"][0], ART_EXPO["video"][1]) if ART_EXPO.get("video") else None
 def art_alt(it):
     return f"Dessin de Maria Aiach : {it['cap']}" if it["idx"] == -1 and it["cap"] else "Œuvre de Maria Aiach"
 
 
 OLD_ART_ITEMS = items_of("copie-de-je-me-presente-1")
-ART_ITEMS = EXPO_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
+ART_ITEMS = EXPO_ITEMS + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
 if ART_ITEMS:
     strip = "".join(f'<li>{img(it, "(max-width:760px) 60vw, 22vw", alt=art_alt(it))}</li>' for it in ART_ITEMS[:14])
     home_body += f"""
@@ -738,9 +763,16 @@ expo_html = f"""
 </section>
 <section class="masonry wrap" data-lb-group aria-label="Dessins exposés au jardin">{art_figs(EXPO_ITEMS)}</section>
 <section class="wrap art-video-wrap" aria-label="Vidéo">{expo_video}</section>
-<section class="art-expo wrap" aria-labelledby="autres-t">
+""" if EXPO_ITEMS else ""
+expo_html += f"""
+<section class="art-expo wrap" aria-labelledby="recents-t">
+  <h2 class="section-title reveal" id="recents-t">Dessins <em>récents</em></h2>
+</section>
+<section class="masonry wrap" data-lb-group aria-label="Dessins récents">{art_figs(RECENT_ITEMS)}</section>
+""" if RECENT_ITEMS else ""
+expo_html += f"""<section class="art-expo wrap" aria-labelledby="autres-t">
   <h2 class="section-title reveal" id="autres-t">Autres <em>œuvres</em></h2>
-</section>""" if EXPO_ITEMS else ""
+</section>""" if EXPO_ITEMS or RECENT_ITEMS else ""
 write("/art/", layout(
     title="L'art · Maria Aiach, architecte",
     description_text="Dessin, peinture, sculpture, céramique, aquarelle et photographie : les œuvres de Maria Aiach, architecte DPLG à Paris.",
