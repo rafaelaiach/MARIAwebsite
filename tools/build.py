@@ -135,7 +135,8 @@ REVIEW_SUMMARY = ("Ses clients saluent un suivi de chantier rigoureux, des déla
 ART_EXPO = dict(
     folder="expo-jardin-2026-12",
     intro="Les dessins exposés dans les vitrines du jardin partagé de la rue de l'Amiral Roussin, à partir du vendredi 11 décembre 2026.",
-    video=("art-carnet-de-dessins", 1.0, "Le carnet de dessins"),   # videos/<name>.mp4, second of its still, caption
+    videos=[("art-expo-au-jardin", 2.0, "Les dessins dans les vitrines du jardin"),   # videos/<name>.mp4, second of its still, caption
+            ("art-carnet-de-dessins", 1.0, "Le carnet de dessins")],
     works=[
         ("01.jpg", (315, 310, 1235, 1640), "Portrait de femme coiffée de cosses de petits pois"),
         ("04.jpg", (300, 270, 1245, 1615), "La devanture du restaurant Le Petit Zinc"),
@@ -150,6 +151,18 @@ ART_EXPO = dict(
         ("09.jpg", None, "Rayons de soleil sur la montagne"),
         ("12.jpg", (250, 312, 1236, 1686), "Girafe"),
         ("13.jpg", (292, 314, 1234, 1703), "Chèvre"),
+    ],
+)
+
+# Her newest drawings, shown first on the Art page and on the homepage (the snowy owl leads, as she asked).
+ART_NEW = dict(
+    folder="dessins-2026-12-b",
+    works=[
+        ("55.jpg", (182, 215, 985, 1512), "Harfang des neiges"),
+        ("56.jpg", (170, 95, 895, 1465), "Portrait de femme africaine coiffée de perles"),
+        ("57.jpg", (196, 94, 866, 1430), "Femme africaine de profil, parée de perles et d'un châle bleu"),
+        ("58.jpg", (162, 136, 846, 1408), "Ancien africain assis, paré d'une plume et de colliers de coquillages"),
+        ("59.jpg", (182, 68, 909, 1458), "Portrait d'homme africain au bandeau blanc et aux parures d'ivoire"),
     ],
 )
 
@@ -615,13 +628,14 @@ def art_work(folder, name, box, alt):
 
 EXPO_ITEMS = [art_work(ART_EXPO["folder"], *w) for w in ART_EXPO["works"]]
 RECENT_ITEMS = [art_work(ART_RECENT["folder"], *w) for w in ART_RECENT["works"]]
-EXPO_VIDEO = video_still(ART_EXPO["video"][0], ART_EXPO["video"][1]) if ART_EXPO.get("video") else None
+NEW_ITEMS = [art_work(ART_NEW["folder"], *w) for w in ART_NEW["works"]]
+EXPO_VIDEOS = [(video_still(slug, sec), cap) for slug, sec, cap in ART_EXPO.get("videos", [])]
 def art_alt(it):
     return f"Dessin de Maria Aiach : {it['cap']}" if it["idx"] == -1 and it["cap"] else "Œuvre de Maria Aiach"
 
 
 OLD_ART_ITEMS = items_of("copie-de-je-me-presente-1")
-ART_ITEMS = EXPO_ITEMS + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
+ART_ITEMS = NEW_ITEMS + EXPO_ITEMS + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
 if ART_ITEMS:
     strip = "".join(f'<li>{img(it, "(max-width:760px) 60vw, 22vw", alt=art_alt(it))}</li>' for it in ART_ITEMS[:14])
     home_body += f"""
@@ -750,19 +764,23 @@ def art_figs(items):
     return "".join(f'<figure class="m-item reveal"><button class="g-open" type="button" data-lb-item>{img(it, "(max-width:760px) 50vw, 25vw", alt=art_alt(it))}</button></figure>' for it in items)
 
 
-expo_video = ""
-if EXPO_VIDEO:
-    v = EXPO_VIDEO
-    expo_video = (f'<figure class="g-video art-video reveal"><video controls playsinline preload="none" width="{v["w"]}" height="{v["h"]}" '
-                  f'poster="/img/{v["file"]}-1000.webp" style="aspect-ratio:{v["w"]}/{v["h"]}" aria-label="Vidéo : {E(ART_EXPO["video"][2])}">'
-                  f'<source src="{v["src"]}" type="video/mp4"></video><figcaption>{E(ART_EXPO["video"][2])}</figcaption></figure>')
+expo_video = "".join(
+    f'<figure class="g-video art-video reveal"><video controls playsinline preload="none" width="{v["w"]}" height="{v["h"]}" '
+    f'poster="/img/{v["file"]}-1000.webp" style="aspect-ratio:{v["w"]}/{v["h"]}" aria-label="Vidéo : {E(cap)}">'
+    f'<source src="{v["src"]}" type="video/mp4"></video><figcaption>{E(cap)}</figcaption></figure>' for v, cap in EXPO_VIDEOS)
 expo_html = f"""
+<section class="art-expo wrap" aria-labelledby="nouveaux-t">
+  <h2 class="section-title reveal" id="nouveaux-t">Nouveaux <em>dessins</em></h2>
+</section>
+<section class="masonry wrap" data-lb-group aria-label="Nouveaux dessins">{art_figs(NEW_ITEMS)}</section>
+""" if NEW_ITEMS else ""
+expo_html += f"""
 <section class="art-expo wrap" id="exposition" aria-labelledby="expo-t">
   <h2 class="section-title reveal" id="expo-t">L'exposition <em>du jardin</em></h2>
   <p class="section-intro reveal">{E(ART_EXPO["intro"])} <a href="/paysages/jardin-partage-rue-de-l-amiral-roussin/">Découvrir le jardin</a></p>
 </section>
 <section class="masonry wrap" data-lb-group aria-label="Dessins exposés au jardin">{art_figs(EXPO_ITEMS)}</section>
-<section class="wrap art-video-wrap" aria-label="Vidéo">{expo_video}</section>
+<section class="wrap art-video-wrap" aria-label="Vidéos">{expo_video}</section>
 """ if EXPO_ITEMS else ""
 expo_html += f"""
 <section class="art-expo wrap" aria-labelledby="recents-t">
@@ -772,7 +790,7 @@ expo_html += f"""
 """ if RECENT_ITEMS else ""
 expo_html += f"""<section class="art-expo wrap" aria-labelledby="autres-t">
   <h2 class="section-title reveal" id="autres-t">Autres <em>œuvres</em></h2>
-</section>""" if EXPO_ITEMS or RECENT_ITEMS else ""
+</section>""" if NEW_ITEMS or EXPO_ITEMS or RECENT_ITEMS else ""
 write("/art/", layout(
     title="L'art · Maria Aiach, architecte",
     description_text="Dessin, peinture, sculpture, céramique, aquarelle et photographie : les œuvres de Maria Aiach, architecte DPLG à Paris.",

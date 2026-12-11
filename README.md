@@ -55,7 +55,8 @@ La fabrication copie la vidéo dans `site/video/`.
 Mettre les photos de Maria dans `originaux/art/<dossier>/`, puis les lister dans `ART_EXPO` en haut de
 `tools/build.py`, chacune avec son cadrage en pixels (pour enlever le cadre et le fond) et une courte description
 (texte lu par Google et les lecteurs d'écran, pas affiché). Les couleurs ne sont pas retouchées.
-Ordre sur la page Art et dans le bandeau de l'accueil : l'exposition du jardin partagé (`ART_EXPO`), puis les dessins récents
+Ordre sur la page Art et dans le bandeau de l'accueil : les nouveaux dessins (`ART_NEW`, le harfang des neiges en premier),
+l'exposition du jardin partagé (`ART_EXPO`, avec ses vidéos dans `videos=`), puis les dessins récents
 (`ART_RECENT`), puis les anciennes œuvres du site Wix. Un même dessin photographié plusieurs fois n'est mis qu'une fois.
 
 ### QR code
