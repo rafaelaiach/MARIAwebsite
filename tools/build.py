@@ -138,7 +138,7 @@ ART_EXPO = dict(
     videos=[("art-expo-au-jardin", 2.0, "Les dessins dans les vitrines du jardin"),   # videos/<name>.mp4, second of its still, caption
             ("art-carnet-de-dessins", 1.0, "Le carnet de dessins")],
     works=[
-        ("01.jpg", (315, 310, 1235, 1640), "Portrait de femme coiffée de cosses de petits pois"),
+        ("01.jpg", (80, 76, 1470, 1958), "Portrait de femme coiffée de cosses de petits pois, dans son cadre doré", True),
         ("04.jpg", (300, 270, 1245, 1615), "La devanture du restaurant Le Petit Zinc"),
         ("06.jpg", (300, 308, 1222, 1640), "Portrait de mandrill"),
         ("07.jpg", (283, 276, 1216, 1600), "Escalier en colimaçon sous des voûtes"),
@@ -154,38 +154,31 @@ ART_EXPO = dict(
     ],
 )
 
-# Her newest drawings, shown first on the Art page and on the homepage (the snowy owl leads, as she asked).
-ART_NEW = dict(
-    folder="dessins-2026-12-b",
-    works=[
-        ("55.jpg", (182, 215, 985, 1512), "Harfang des neiges"),
-        ("56.jpg", (170, 95, 895, 1465), "Portrait de femme africaine coiffée de perles"),
-        ("57.jpg", (196, 94, 866, 1430), "Femme africaine de profil, parée de perles et d'un châle bleu"),
-        ("58.jpg", (162, 136, 846, 1408), "Ancien africain assis, paré d'une plume et de colliers de coquillages"),
-        ("59.jpg", (182, 68, 909, 1458), "Portrait d'homme africain au bandeau blanc et aux parures d'ivoire"),
-    ],
-)
-
 # Other recent drawings she sent (not in the garden exhibition): same format as ART_EXPO["works"].
 # Duplicates left out (the same drawing photographed several times, or in a round mount): one photo per drawing.
 ART_RECENT = dict(
     folder="dessins-2026-12",
     works=[
+        ("55.jpg", (182, 215, 985, 1512), "Harfang des neiges"),
         ("18.jpg", (210, 146, 1015, 1488), "Bœuf musqué"),
         ("17.jpg", (215, 162, 1019, 1503), "Macaque sous la neige"),
         ("21.jpg", (185, 134, 989, 1490), "Portrait d'un chef amérindien en coiffe de plumes"),
+        ("56.jpg", (170, 95, 895, 1465), "Portrait de femme africaine coiffée de perles"),
         ("14.jpg", (31, 69, 1435, 1362), "Ara bleu peint sur une feuille de ginkgo, dans un cadre rond doré"),
         ("23.jpg", (174, 82, 1021, 1509), "Deux enfants des Andes en costume traditionnel"),
         ("31.jpg", (181, 75, 1062, 1539), "Cardinal sur une branche"),
         ("20.jpg", (221, 166, 1027, 1503), "Gélada, de face"),
+        ("57.jpg", (196, 94, 866, 1430), "Femme africaine de profil, parée de perles et d'un châle bleu"),
         ("30.jpg", (46, 167, 1537, 1058), "Quatre oiseaux en feuilles d'automne sur un fil"),
         ("32.jpg", None, "Martin-pêcheur sur une branche"),
         ("15.jpg", (0, 53, 1300, 1584), "Pigeon couronné peint sur une feuille de ginkgo, dans un cadre rond doré"),
         ("28.jpg", (712, 186, 1074, 798), "Fenêtre en forme de cœur sur un mur rose"),
+        ("58.jpg", (162, 136, 846, 1408), "Ancien africain assis, paré d'une plume et de colliers de coquillages"),
         ("24.jpg", (379, 400, 875, 1242), "Jeune fille des Andes en costume traditionnel"),
         ("19.jpg", (218, 127, 1043, 1488), "Gélada, de trois quarts"),
         ("16.jpg", (34, 80, 1401, 1499), "Guêpier vert peint sur une feuille de ginkgo, dans un cadre rond doré"),
         ("33.jpg", (155, 158, 1035, 1424), "Calao terrestre, de face"),
+        ("59.jpg", (182, 68, 909, 1458), "Portrait d'homme africain au bandeau blanc et aux parures d'ivoire"),
         ("27.jpg", (311, 298, 942, 1358), "Lettrine enluminée ornée d'une tête couronnée"),
     ],
 )
@@ -606,14 +599,27 @@ home_body = f"""
 </section>
 """
 
-def art_work(folder, name, box, alt):
-    """One of her drawings, cut out of her photo of it (frame and background removed), as site photos."""
+def art_work(folder, name, box, alt, frame=False):
+    """One of her drawings, cut out of her photo of it (frame and background removed), as site photos.
+    frame=True: the box keeps her frame, and the red background showing at its rounded corners is
+    painted in the page colour (only the background: the frame and the drawing are not touched)."""
     import base64, io
     from PIL import Image, ImageOps
     src = ROOT / "originaux" / "art" / folder / name
     im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
     if box:
         im = im.crop(box)
+    if frame:
+        import numpy as np, cv2
+        a = np.asarray(im).copy()
+        hsv = np.asarray(im.convert("HSV")).astype(int)
+        red = ((((hsv[..., 1] > 120) & ((hsv[..., 0] < 10) | (hsv[..., 0] > 240))) | (hsv[..., 2] < 90))).astype(np.uint8)
+        n, lab = cv2.connectedComponents(red)
+        edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+        bg = np.isin(lab, list(edge))
+        bg = cv2.dilate(bg.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        a[bg & (cv2.dilate(red, np.ones((5, 5), np.uint8)) > 0)] = (0xf3, 0xf0, 0xea)
+        im = Image.fromarray(a)
     file = f"art-{folder}-{Path(name).stem}"
     for width in (1000, 2000):
         dst = SITE / "img" / f"{file}-{width}.webp"
@@ -628,14 +634,13 @@ def art_work(folder, name, box, alt):
 
 EXPO_ITEMS = [art_work(ART_EXPO["folder"], *w) for w in ART_EXPO["works"]]
 RECENT_ITEMS = [art_work(ART_RECENT["folder"], *w) for w in ART_RECENT["works"]]
-NEW_ITEMS = [art_work(ART_NEW["folder"], *w) for w in ART_NEW["works"]]
 EXPO_VIDEOS = [(video_still(slug, sec), cap) for slug, sec, cap in ART_EXPO.get("videos", [])]
 def art_alt(it):
     return f"Dessin de Maria Aiach : {it['cap']}" if it["idx"] == -1 and it["cap"] else "Œuvre de Maria Aiach"
 
 
 OLD_ART_ITEMS = items_of("copie-de-je-me-presente-1")
-ART_ITEMS = NEW_ITEMS + EXPO_ITEMS + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
+ART_ITEMS = EXPO_ITEMS + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
 if ART_ITEMS:
     strip = "".join(f'<li>{img(it, "(max-width:760px) 60vw, 22vw", alt=art_alt(it))}</li>' for it in ART_ITEMS[:14])
     home_body += f"""
@@ -769,12 +774,6 @@ expo_video = "".join(
     f'poster="/img/{v["file"]}-1000.webp" style="aspect-ratio:{v["w"]}/{v["h"]}" aria-label="Vidéo : {E(cap)}">'
     f'<source src="{v["src"]}" type="video/mp4"></video><figcaption>{E(cap)}</figcaption></figure>' for v, cap in EXPO_VIDEOS)
 expo_html = f"""
-<section class="art-expo wrap" aria-labelledby="nouveaux-t">
-  <h2 class="section-title reveal" id="nouveaux-t">Nouveaux <em>dessins</em></h2>
-</section>
-<section class="masonry wrap" data-lb-group aria-label="Nouveaux dessins">{art_figs(NEW_ITEMS)}</section>
-""" if NEW_ITEMS else ""
-expo_html += f"""
 <section class="art-expo wrap" id="exposition" aria-labelledby="expo-t">
   <h2 class="section-title reveal" id="expo-t">L'exposition <em>du jardin</em></h2>
   <p class="section-intro reveal">{E(ART_EXPO["intro"])} <a href="/paysages/jardin-partage-rue-de-l-amiral-roussin/">Découvrir le jardin</a></p>
@@ -790,7 +789,7 @@ expo_html += f"""
 """ if RECENT_ITEMS else ""
 expo_html += f"""<section class="art-expo wrap" aria-labelledby="autres-t">
   <h2 class="section-title reveal" id="autres-t">Autres <em>œuvres</em></h2>
-</section>""" if NEW_ITEMS or EXPO_ITEMS or RECENT_ITEMS else ""
+</section>""" if EXPO_ITEMS or RECENT_ITEMS else ""
 write("/art/", layout(
     title="L'art · Maria Aiach, architecte",
     description_text="Dessin, peinture, sculpture, céramique, aquarelle et photographie : les œuvres de Maria Aiach, architecte DPLG à Paris.",

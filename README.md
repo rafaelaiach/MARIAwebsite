@@ -55,9 +55,10 @@ La fabrication copie la vidéo dans `site/video/`.
 Mettre les photos de Maria dans `originaux/art/<dossier>/`, puis les lister dans `ART_EXPO` en haut de
 `tools/build.py`, chacune avec son cadrage en pixels (pour enlever le cadre et le fond) et une courte description
 (texte lu par Google et les lecteurs d'écran, pas affiché). Les couleurs ne sont pas retouchées.
-Ordre sur la page Art et dans le bandeau de l'accueil : les nouveaux dessins (`ART_NEW`, le harfang des neiges en premier),
-l'exposition du jardin partagé (`ART_EXPO`, avec ses vidéos dans `videos=`), puis les dessins récents
+Ordre sur la page Art et dans le bandeau de l'accueil : l'exposition du jardin partagé (`ART_EXPO`, avec ses vidéos dans `videos=`), puis les dessins récents
 (`ART_RECENT`), puis les anciennes œuvres du site Wix. Un même dessin photographié plusieurs fois n'est mis qu'une fois.
+Les nouveaux dessins sont glissés un peu partout dans `ART_RECENT` plutôt qu'en bloc. Un 5e élément `True` garde le cadre
+(ex. le portrait aux petits pois et son cadre doré) : le fond rouge autour est remplacé par la couleur de la page.
 
 ### QR code
 `qrcode/` : QR code vers https://mariaaiacharchitecte.fr/art/ (PNG, SVG) et une affiche A4 à imprimer (PDF).
