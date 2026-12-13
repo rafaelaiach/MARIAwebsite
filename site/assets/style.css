@@ -668,3 +668,13 @@ body.lb-open { overflow: hidden; }
   .bad-panel.is-hint { transition: none; }
   .bad-panel.is-hint .ba-before, .bad-panel.is-hint .ba-handle { transition: clip-path .9s var(--ease), left .9s var(--ease); }
 }
+
+/* before / after on a project page (photos she sent, not taken from the same spot) */
+.pba-wrap { padding-block: clamp(40px, 6vw, 90px); }
+.pba-list { display: grid; gap: clamp(32px, 4vw, 56px); margin-top: clamp(24px, 3vw, 40px); }
+.pba-pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.2vw, 16px); max-width: 980px; }
+.pba-cell { position: relative; }
+.pba-cell img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+.pba-cell .g-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.pba-tag { position: absolute; left: 10px; top: 10px; padding: 4px 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: rgba(20, 18, 16, .72); color: #fff; border-radius: 2px; pointer-events: none; }
+.pba figcaption { font-size: 13px; color: var(--muted, #777); margin-top: 10px; }

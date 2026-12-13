@@ -60,6 +60,12 @@ Ordre sur la page Art et dans le bandeau de l'accueil : l'exposition du jardin p
 Les nouveaux dessins sont glissés un peu partout dans `ART_RECENT` plutôt qu'en bloc. Un 5e élément `True` garde le cadre
 (ex. le portrait aux petits pois et son cadre doré) : le fond rouge autour est remplacé par la couleur de la page.
 
+### Ajouter un projet à partir de ses photos
+Mettre les photos dans `originaux/projets/<slug>/`, puis ajouter le projet dans `PROJECTS` avec `key=""`,
+`photos=[(fichier, légende)]` (la 1re = couverture) et, si elle a des photos avant/après, `before_after=[(avant, après, légende)]`
+(affichées côte à côte : ses photos ne sont pas prises du même endroit). `blur={fichier: (x1, y1, x2, y2)}` floute une zone
+(ex. une personne dans un miroir). Exemple : `paris-15-rue-dutot`.
+
 ### QR code
 `qrcode/` : QR code vers https://mariaaiacharchitecte.fr/art/ (PNG, SVG) et une affiche A4 à imprimer (PDF).
 

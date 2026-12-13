@@ -37,6 +37,26 @@ PROJECTS = [
     dict(slug="paris-7-rue-oudinot", key="1er-projet", focus="72% 50%", name="Rue Oudinot",
          place="Paris 7e", surface="139 m²", year="2020", duration="3 mois", kind="complete", cover=1,
          summary="Rénovation d'un appartement de cinq pièces, parquet massif d'origine conservé."),
+    # her newest site, photos she sent herself (originaux/projets/<slug>/): photos=[(file, caption)], before_after=[(before, after, caption)]
+    dict(slug="paris-15-rue-dutot", key="", name="Rue Dutot", place="Paris 15e", surface="", year="2026", duration="",
+         kind="complete", cover=0,
+         summary="Rénovation d'un appartement : cuisine ouverte, salle d'eau, WC suspendu et rangements sur mesure.",
+         photos=[("65.jpg", "La cuisine ouverte sur le séjour, sol en carreaux de ciment"),
+                 ("67.jpg", "La cuisine, éléments laqués blancs"),
+                 ("70.jpg", "La cuisine sous son faux plafond éclairé"),
+                 ("66.jpg", "Le séjour et son parquet en mosaïque"),
+                 ("78.jpg", "La chambre : placard, bibliothèque en bois et porte coulissante vers la salle d'eau"),
+                 ("61.jpg", "La salle d'eau : meuble en bois cannelé et miroir rétroéclairé"),
+                 ("64.jpg", "La douche et sa niche en carreaux de ciment"),
+                 ("71.jpg", "La niche de douche"),
+                 ("76.jpg", "Les WC suspendus et leur niche de rangement"),
+                 ("69.jpg", "Les WC : carreaux de ciment au sol"),
+                 ("72.jpg", "Le placard sur mesure de la chambre"),
+                 ("74.jpg", "Le placard ouvert : penderie et étagères")],
+         before_after=[("60.jpg", "61.jpg", "La salle de bains devient une salle d'eau"),
+                       ("62.jpg", "63.jpg", "Les WC"),
+                       ("68.jpg", "69.jpg", "Les WC, de près")],
+         blur={"60.jpg": (1118, 632, 1336, 868)}),   # a person seen in the mirror
     dict(slug="vanves-allee-du-progres", focus="72% 50%", key="copie-de-rue-ledion-75014", name="Allée du Progrès",
          place="Vanves", surface="42 m²", year="2021", duration="1 mois", kind="partial", cover=12,
          summary="Après un dégât des eaux : solives remplacées, plancher isolé, parquet massif neuf."),
@@ -450,8 +470,33 @@ def video_html(p):
 
 
 # ------------------------------------------------------------------ pages
+def project_photo(slug, name, cap, idx, blur=None):
+    """One of the photos she sent for a project (originaux/projets/<slug>/), as site photos."""
+    import base64, io
+    from PIL import Image, ImageOps, ImageFilter
+    src = ROOT / "originaux" / "projets" / slug / name
+    im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+    if blur:
+        im.paste(im.crop(blur).filter(ImageFilter.GaussianBlur(28)), blur[:2])
+    file = f"proj-{slug}-{Path(name).stem}"
+    for width in (1000, 2000):
+        dst = SITE / "img" / f"{file}-{width}.webp"
+        if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+            out = im if im.width <= width else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+            out.save(dst, "WEBP", quality=86, method=6)
+    tiny = im.resize((24, max(1, round(im.height * 24 / im.width))))
+    buf = io.BytesIO(); tiny.save(buf, "WEBP", quality=40)
+    return dict(idx=idx, file=file, w=im.width, h=im.height, cap=cap, plan=False,
+                lqip="data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode())
+
+
 for p in PROJECTS:
     p["items"] = items_of(p["key"])
+    if p.get("photos"):
+        blur = p.get("blur", {})
+        p["items"] = [project_photo(p["slug"], f, c, i, blur.get(f)) for i, (f, c) in enumerate(p["photos"])]
+        p["ba_items"] = [(project_photo(p["slug"], b, "", -1, blur.get(b)), project_photo(p["slug"], a, "", -1, blur.get(a)), c)
+                         for b, a, c in p.get("before_after", [])]
     p["video_item"] = video_still(p["slug"], p["video"]) if p.get("video") is not None else None
     photos = [i for i in p["items"] if not i["plan"]] or p["items"]
     p["cover_item"] = next((i for i in p["items"] if i["idx"] == p["cover"]), photos[0] if photos else p["video_item"])
@@ -714,6 +759,20 @@ write("/", layout(
     description_text="Maria Aiach, architecte DPLG à Paris 15e : rénovation d'appartements clé en main, du plan idéal à la remise des clés. Des studios aux grands appartements familiaux.",
     path="/", body=home_body, cls="home over-dark", jsonld=LD_BUSINESS, image=PROJECTS[0]["cover_item"]["file"]))
 
+def ba_html(p):
+    """Before / after, side by side (her photos are not taken from the same spot, so no slider)."""
+    pairs = p.get("ba_items")
+    if not pairs:
+        return ""
+    figs = "".join(
+        f'<figure class="pba reveal"><div class="pba-pair">'
+        f'<div class="pba-cell"><button class="g-open" type="button" data-lb-item>{img(b, "(max-width:760px) 50vw, 33vw", alt=f"{c}, avant travaux")}</button><span class="pba-tag">Avant</span></div>'
+        f'<div class="pba-cell"><button class="g-open" type="button" data-lb-item>{img(a, "(max-width:760px) 50vw, 33vw", alt=f"{c}, après travaux")}</button><span class="pba-tag">Après</span></div>'
+        f'</div><figcaption>{E(c)}</figcaption></figure>' for b, a, c in pairs)
+    return (f'<section class="wrap pba-wrap" aria-labelledby="pba-t"><h2 class="section-title reveal" id="pba-t">Avant, <em>après</em></h2>'
+            f'<div class="pba-list" data-lb-group>{figs}</div></section>')
+
+
 # ---- project pages
 def detail_page(p, base, idx, collection, label):
     prev_p = collection[idx - 1] if idx > 0 else collection[-1]
@@ -741,6 +800,7 @@ def detail_page(p, base, idx, collection, label):
     {video_html(p)}
     {gallery_html(p['items'])}
   </section>
+  {ba_html(p)}
   {plans_html(p['items'])}
   <nav class="next" aria-label="Projet suivant">
     <a href="{base}{next_p['slug']}/" class="next-link">
