@@ -833,6 +833,28 @@ expo_video = "".join(
     f'<figure class="g-video art-video reveal"><video controls playsinline preload="none" width="{v["w"]}" height="{v["h"]}" '
     f'poster="/img/{v["file"]}-1000.webp" style="aspect-ratio:{v["w"]}/{v["h"]}" aria-label="Vidéo : {E(cap)}">'
     f'<source src="{v["src"]}" type="video/mp4"></video><figcaption>{E(cap)}</figcaption></figure>' for v, cap in EXPO_VIDEOS)
+# Her first prize at the Institut Liszt illustration contest (text from the institute's announcement).
+# The photo is shown once it is in originaux/art/liszt-2026/remise-des-prix.jpg
+LISZT_PHOTO = ROOT / "originaux" / "art" / "liszt-2026" / "remise-des-prix.jpg"
+liszt_fig = ""
+if LISZT_PHOTO.exists():
+    _it = art_work("liszt-2026", "remise-des-prix.jpg", None, "")
+    liszt_fig = (f'<figure class="liszt-fig reveal"><button class="g-open" type="button" data-lb-item>'
+                 f'{img(_it, "(max-width:760px) 100vw, 50vw", alt="Maria Aiach, en veste bleue, avec son banjo peint, lauréate du premier prix du concours d'illustration de l'Institut Liszt")}'
+                 f'</button><figcaption>Maria Aiach (en bleu) et son banjo peint, premier prix.</figcaption></figure>')
+liszt_html = f"""
+<section class="art-expo wrap liszt" aria-labelledby="liszt-t">
+  <h2 class="section-title reveal" id="liszt-t">Premier prix, <em>Institut Liszt</em></h2>
+  <div class="liszt-grid" data-lb-group>
+    {liszt_fig}
+    <div class="prose reveal">
+      <p>Maria Aiach Lippai a reçu le premier prix du concours d'illustration de l'Institut Liszt (Institut culturel hongrois de Paris), en 2026.</p>
+      <p>Les candidats étaient invités à illustrer « Paris », le poème de Miklós Radnóti, ou « Berceuse » d'Attila József.</p>
+      <p>Le jury était composé d'Adrienne Éva Burányi, directrice de l'Institut Liszt Paris, de Guillaume Métayer, traducteur, poète et directeur de recherche au CNRS, et de Bálint Ferenczy, historien de l'art, cofondateur d'Initio Arts &amp; Design.</p>
+      <p>La remise des prix a eu lieu le 30 mai 2026 au Consulat de Hongrie.</p>
+    </div>
+  </div>
+</section>"""
 expo_html = f"""
 <section class="art-expo wrap" id="exposition" aria-labelledby="expo-t">
   <h2 class="section-title reveal" id="expo-t">L'exposition <em>du jardin</em></h2>
@@ -863,6 +885,7 @@ write("/art/", layout(
     <p class="quote">« L'extraordinaire se trouve sur le chemin des gens ordinaires. » <span>Paulo Coelho</span></p>
   </div>
 </section>
+{liszt_html}
 {expo_html}
 <section class="masonry wrap" data-lb-group aria-label="Œuvres">{art_figs(OLD_ART_ITEMS)}</section>
 """))

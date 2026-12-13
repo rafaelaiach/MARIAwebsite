@@ -678,3 +678,13 @@ body.lb-open { overflow: hidden; }
 .pba-cell .g-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .pba-tag { position: absolute; left: 10px; top: 10px; padding: 4px 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: rgba(20, 18, 16, .72); color: #fff; border-radius: 2px; pointer-events: none; }
 .pba figcaption { font-size: 13px; color: var(--muted, #777); margin-top: 10px; }
+
+/* art page: Institut Liszt prize */
+.liszt-grid { display: grid; gap: clamp(24px, 4vw, 56px); margin-top: clamp(20px, 3vw, 36px); align-items: start; }
+.liszt-grid:has(.liszt-fig) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.liszt-grid .prose { max-width: 56ch; }
+.liszt-fig { margin: 0; }
+.liszt-fig .g-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.liszt-fig img { display: block; width: 100%; height: auto; }
+.liszt-fig figcaption { font-size: 12.5px; color: var(--muted, #777); margin-top: 8px; }
+@media (max-width: 760px) { .liszt-grid:has(.liszt-fig) { grid-template-columns: 1fr; } }
