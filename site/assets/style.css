@@ -298,11 +298,11 @@ body.menu-open .top { color: var(--ink) !important; background: transparent; bac
 .art-expo { padding-bottom: clamp(24px, 3vw, 40px); }
 .art-expo .section-intro { max-width: 52ch; margin-top: 16px; }
 .art-expo .section-intro a { color: var(--bronze); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.art-video-wrap { padding-bottom: clamp(80px, 10vw, 140px); }
-.art-video-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(24px, 4vw, 56px); }
-.art-video-wrap .g-video { margin: 0; }
-.art-video-wrap .g-video video { height: min(72svh, 640px); max-height: none; width: auto; }
-@media (max-width: 760px) { .art-video-wrap .g-video video { height: auto; max-height: 80svh; } }
+/* art page videos: tiles inside the drawings' grid, 3:4 like the drawings */
+.masonry .art-video { margin: 0 0 16px; max-width: none; text-align: left; }
+.masonry .art-video video { width: 100%; height: auto; max-height: none; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 0; }
+.masonry .art-video figcaption { margin-top: 8px; }
+@media (max-width: 760px) { .masonry .art-video { margin-bottom: 10px; } .masonry .art-video figcaption { font-size: 12px; } }
 .page-art .top { color: var(--ink); }
 
 /* ----------------------------------------------------------- lightbox */

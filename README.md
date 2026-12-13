@@ -61,8 +61,8 @@ Les nouveaux dessins sont glissés un peu partout dans `ART_RECENT` plutôt qu'e
 (ex. le portrait aux petits pois et son cadre doré) : le fond rouge autour est remplacé par la couleur de la page.
 
 ### Premier prix de l'Institut Liszt (page Art)
-`LISZT` dans `tools/build.py` : la photo de la remise des prix (`originaux/art/liszt-2026/remise-des-prix.jpg`) s'affiche en 4e
-position de la page Art, avec « Premier prix · Institut Liszt » écrit dessus ; les détails s'affichent quand on clique dessus.
+`LISZT` dans `tools/build.py` : la photo de la remise des prix (`originaux/art/liszt-2026/remise-des-prix.jpg`) s'affiche en haut
+de la page Art (2e image : les dessins se rangent en colonnes), avec « Premier prix · Institut Liszt » écrit dessus ; les détails s'affichent quand on clique dessus.
 Tant que la photo n'est pas dans ce dossier, rien ne s'affiche.
 
 ### Ajouter un projet à partir de ses photos

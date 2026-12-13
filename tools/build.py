@@ -684,7 +684,7 @@ def art_alt(it):
     return f"Dessin de Maria Aiach : {it['cap']}" if it["idx"] == -1 and it["cap"] else "Œuvre de Maria Aiach"
 
 
-# Her first prize at the Institut Liszt illustration contest: the photo of the prize-giving, 4th on the Art page,
+# Her first prize at the Institut Liszt illustration contest: the photo of the prize-giving, near the top of the Art page,
 # with a title over it; the details show in the lightbox. Shown once the photo is in originaux/art/liszt-2026/.
 LISZT = dict(file="remise-des-prix.jpg", badge="Premier prix · Institut Liszt",
              alt="Maria Aiach, en veste bleue, avec son banjo peint, premier prix du concours d'illustration de l'Institut Liszt",
@@ -693,7 +693,7 @@ LISZT = dict(file="remise-des-prix.jpg", badge="Premier prix · Institut Liszt",
                      "Jury : Adrienne Éva Burányi, directrice de l'Institut Liszt Paris ; Guillaume Métayer, traducteur, poète et directeur de recherche au CNRS ; "
                      "Bálint Ferenczy, historien de l'art, cofondateur d'Initio Arts & Design. Remise des prix le 30 mai 2026 au Consulat de Hongrie.")
 if (ROOT / "originaux" / "art" / "liszt-2026" / LISZT["file"]).exists():
-    EXPO_ITEMS.insert(3, dict(art_work("liszt-2026", LISZT["file"], None, ""), badge=LISZT["badge"], details=LISZT["details"], alt=LISZT["alt"]))
+    EXPO_ITEMS.insert(1, dict(art_work("liszt-2026", LISZT["file"], None, ""), badge=LISZT["badge"], details=LISZT["details"], alt=LISZT["alt"]))
 OLD_ART_ITEMS = items_of("copie-de-je-me-presente-1")
 ART_ITEMS = [it for it in EXPO_ITEMS if not it.get("badge")] + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
 if ART_ITEMS:
@@ -846,16 +846,15 @@ def art_figs(items):
 
 
 expo_video = "".join(
-    f'<figure class="g-video art-video reveal"><video controls playsinline preload="none" width="{v["w"]}" height="{v["h"]}" '
-    f'poster="/img/{v["file"]}-1000.webp" style="aspect-ratio:{v["w"]}/{v["h"]}" aria-label="Vidéo : {E(cap)}">'
+    f'<figure class="m-item g-video art-video reveal"><video controls playsinline preload="none" width="{v["w"]}" height="{v["h"]}" '
+    f'poster="/img/{v["file"]}-1000.webp" aria-label="Vidéo : {E(cap)}">'
     f'<source src="{v["src"]}" type="video/mp4"></video><figcaption>{E(cap)}</figcaption></figure>' for v, cap in EXPO_VIDEOS)
 expo_html = f"""
 <section class="art-expo wrap" id="exposition" aria-labelledby="expo-t">
   <h2 class="section-title reveal" id="expo-t">L'exposition <em>du jardin</em></h2>
   <p class="section-intro reveal">{E(ART_EXPO["intro"])} <a href="/paysages/jardin-partage-rue-de-l-amiral-roussin/">Découvrir le jardin</a></p>
 </section>
-<section class="masonry wrap" data-lb-group aria-label="Dessins exposés au jardin">{art_figs(EXPO_ITEMS)}</section>
-<section class="wrap art-video-wrap" aria-label="Vidéos">{expo_video}</section>
+<section class="masonry wrap" data-lb-group aria-label="Dessins exposés au jardin">{art_figs(EXPO_ITEMS)}{expo_video}</section>
 """ if EXPO_ITEMS else ""
 expo_html += f"""
 <section class="art-expo wrap" aria-labelledby="recents-t">
