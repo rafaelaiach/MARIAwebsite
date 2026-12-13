@@ -684,8 +684,18 @@ def art_alt(it):
     return f"Dessin de Maria Aiach : {it['cap']}" if it["idx"] == -1 and it["cap"] else "Œuvre de Maria Aiach"
 
 
+# Her first prize at the Institut Liszt illustration contest: the photo of the prize-giving, 4th on the Art page,
+# with a title over it; the details show in the lightbox. Shown once the photo is in originaux/art/liszt-2026/.
+LISZT = dict(file="remise-des-prix.jpg", badge="Premier prix · Institut Liszt",
+             alt="Maria Aiach, en veste bleue, avec son banjo peint, premier prix du concours d'illustration de l'Institut Liszt",
+             details="Premier prix du concours d'illustration de l'Institut Liszt (Institut culturel hongrois de Paris), 2026. "
+                     "Maria Aiach (en bleu), avec son banjo peint. Thème : « Paris », le poème de Miklós Radnóti, ou « Berceuse » d'Attila József. "
+                     "Jury : Adrienne Éva Burányi, directrice de l'Institut Liszt Paris ; Guillaume Métayer, traducteur, poète et directeur de recherche au CNRS ; "
+                     "Bálint Ferenczy, historien de l'art, cofondateur d'Initio Arts & Design. Remise des prix le 30 mai 2026 au Consulat de Hongrie.")
+if (ROOT / "originaux" / "art" / "liszt-2026" / LISZT["file"]).exists():
+    EXPO_ITEMS.insert(3, dict(art_work("liszt-2026", LISZT["file"], None, ""), badge=LISZT["badge"], details=LISZT["details"], alt=LISZT["alt"]))
 OLD_ART_ITEMS = items_of("copie-de-je-me-presente-1")
-ART_ITEMS = EXPO_ITEMS + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
+ART_ITEMS = [it for it in EXPO_ITEMS if not it.get("badge")] + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
 if ART_ITEMS:
     strip = "".join(f'<li>{img(it, "(max-width:760px) 60vw, 22vw", alt=art_alt(it))}</li>' for it in ART_ITEMS[:14])
     home_body += f"""
@@ -826,35 +836,19 @@ for i, g in enumerate(GARDENS):
 
 # ---- art page
 def art_figs(items):
-    return "".join(f'<figure class="m-item reveal"><button class="g-open" type="button" data-lb-item>{img(it, "(max-width:760px) 50vw, 25vw", alt=art_alt(it))}</button></figure>' for it in items)
+    def fig(it):
+        if it.get("badge"):   # a photo with its title over it; its details (figcaption) show in the lightbox
+            return (f'<figure class="m-item m-badge reveal"><button class="g-open" type="button" data-lb-item>'
+                    f'{img(it, "(max-width:760px) 50vw, 25vw", alt=it["alt"])}<span class="m-badge-t">{E(it["badge"])}</span></button>'
+                    f'<figcaption class="lb-only">{E(it["details"])}</figcaption></figure>')
+        return f'<figure class="m-item reveal"><button class="g-open" type="button" data-lb-item>{img(it, "(max-width:760px) 50vw, 25vw", alt=art_alt(it))}</button></figure>'
+    return "".join(fig(it) for it in items)
 
 
 expo_video = "".join(
     f'<figure class="g-video art-video reveal"><video controls playsinline preload="none" width="{v["w"]}" height="{v["h"]}" '
     f'poster="/img/{v["file"]}-1000.webp" style="aspect-ratio:{v["w"]}/{v["h"]}" aria-label="Vidéo : {E(cap)}">'
     f'<source src="{v["src"]}" type="video/mp4"></video><figcaption>{E(cap)}</figcaption></figure>' for v, cap in EXPO_VIDEOS)
-# Her first prize at the Institut Liszt illustration contest (text from the institute's announcement).
-# The photo is shown once it is in originaux/art/liszt-2026/remise-des-prix.jpg
-LISZT_PHOTO = ROOT / "originaux" / "art" / "liszt-2026" / "remise-des-prix.jpg"
-liszt_fig = ""
-if LISZT_PHOTO.exists():
-    _it = art_work("liszt-2026", "remise-des-prix.jpg", None, "")
-    liszt_fig = (f'<figure class="liszt-fig reveal"><button class="g-open" type="button" data-lb-item>'
-                 f'{img(_it, "(max-width:760px) 100vw, 50vw", alt="Maria Aiach, en veste bleue, avec son banjo peint, lauréate du premier prix du concours d'illustration de l'Institut Liszt")}'
-                 f'</button><figcaption>Maria Aiach (en bleu) et son banjo peint, premier prix.</figcaption></figure>')
-liszt_html = f"""
-<section class="art-expo wrap liszt" aria-labelledby="liszt-t">
-  <h2 class="section-title reveal" id="liszt-t">Premier prix, <em>Institut Liszt</em></h2>
-  <div class="liszt-grid" data-lb-group>
-    {liszt_fig}
-    <div class="prose reveal">
-      <p>Maria Aiach Lippai a reçu le premier prix du concours d'illustration de l'Institut Liszt (Institut culturel hongrois de Paris), en 2026.</p>
-      <p>Les candidats étaient invités à illustrer « Paris », le poème de Miklós Radnóti, ou « Berceuse » d'Attila József.</p>
-      <p>Le jury était composé d'Adrienne Éva Burányi, directrice de l'Institut Liszt Paris, de Guillaume Métayer, traducteur, poète et directeur de recherche au CNRS, et de Bálint Ferenczy, historien de l'art, cofondateur d'Initio Arts &amp; Design.</p>
-      <p>La remise des prix a eu lieu le 30 mai 2026 au Consulat de Hongrie.</p>
-    </div>
-  </div>
-</section>"""
 expo_html = f"""
 <section class="art-expo wrap" id="exposition" aria-labelledby="expo-t">
   <h2 class="section-title reveal" id="expo-t">L'exposition <em>du jardin</em></h2>
@@ -885,7 +879,6 @@ write("/art/", layout(
     <p class="quote">« L'extraordinaire se trouve sur le chemin des gens ordinaires. » <span>Paulo Coelho</span></p>
   </div>
 </section>
-{liszt_html}
 {expo_html}
 <section class="masonry wrap" data-lb-group aria-label="Œuvres">{art_figs(OLD_ART_ITEMS)}</section>
 """))

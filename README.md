@@ -60,6 +60,11 @@ Ordre sur la page Art et dans le bandeau de l'accueil : l'exposition du jardin p
 Les nouveaux dessins sont glissés un peu partout dans `ART_RECENT` plutôt qu'en bloc. Un 5e élément `True` garde le cadre
 (ex. le portrait aux petits pois et son cadre doré) : le fond rouge autour est remplacé par la couleur de la page.
 
+### Premier prix de l'Institut Liszt (page Art)
+`LISZT` dans `tools/build.py` : la photo de la remise des prix (`originaux/art/liszt-2026/remise-des-prix.jpg`) s'affiche en 4e
+position de la page Art, avec « Premier prix · Institut Liszt » écrit dessus ; les détails s'affichent quand on clique dessus.
+Tant que la photo n'est pas dans ce dossier, rien ne s'affiche.
+
 ### Ajouter un projet à partir de ses photos
 Mettre les photos dans `originaux/projets/<slug>/`, puis ajouter le projet dans `PROJECTS` avec `key=""`,
 `photos=[(fichier, légende)]` (la 1re = couverture) et, si elle a des photos avant/après, `before_after=[(avant, après, légende)]`

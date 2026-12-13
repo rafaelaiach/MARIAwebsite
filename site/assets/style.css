@@ -311,7 +311,8 @@ body.menu-open .top { color: var(--ink) !important; background: transparent; bac
 .lb-figure { max-width: calc(100vw - 2 * var(--gutter)); max-height: calc(100svh - 150px); display: flex; flex-direction: column; align-items: center; }
 .lb-figure img { max-width: 100%; max-height: calc(100svh - 170px); width: auto; height: auto; object-fit: contain; transition: opacity .3s, transform .45s var(--ease); }
 .lb-figure img.is-swapping { opacity: 0; transform: scale(.985); }
-.lb-figure figcaption { margin-top: 14px; font-size: 14px; color: rgba(255,255,255,.75); text-align: center; min-height: 1.4em; }
+.lb-figure figcaption { margin-top: 14px; font-size: 14px; line-height: 1.5; max-width: 74ch; color: rgba(255,255,255,.75); text-align: center; min-height: 1.4em; }
+.lb-figure:has(figcaption:not(:empty)) img { max-height: calc(100svh - 280px); }
 .lb-close { position: absolute; top: 20px; right: var(--gutter); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 0; }
 .lb-prev, .lb-next { position: absolute; top: 50%; transform: translateY(-50%); width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); font-size: 20px; transition: background .3s, border-color .3s; }
 .lb-prev:hover, .lb-next:hover { background: rgba(255,255,255,.08); border-color: #fff; }
@@ -679,12 +680,7 @@ body.lb-open { overflow: hidden; }
 .pba-tag { position: absolute; left: 10px; top: 10px; padding: 4px 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: rgba(20, 18, 16, .72); color: #fff; border-radius: 2px; pointer-events: none; }
 .pba figcaption { font-size: 13px; color: var(--muted, #777); margin-top: 10px; }
 
-/* art page: Institut Liszt prize */
-.liszt-grid { display: grid; gap: clamp(24px, 4vw, 56px); margin-top: clamp(20px, 3vw, 36px); align-items: start; }
-.liszt-grid:has(.liszt-fig) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-.liszt-grid .prose { max-width: 56ch; }
-.liszt-fig { margin: 0; }
-.liszt-fig .g-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.liszt-fig img { display: block; width: 100%; height: auto; }
-.liszt-fig figcaption { font-size: 12.5px; color: var(--muted, #777); margin-top: 8px; }
-@media (max-width: 760px) { .liszt-grid:has(.liszt-fig) { grid-template-columns: 1fr; } }
+/* art page: a photo with its title over it (Institut Liszt prize); its details show only in the lightbox */
+.m-badge .g-open { position: relative; display: block; }
+.m-badge-t { position: absolute; inset: auto 0 0 0; padding: 48px 18px 16px; color: #fff; font-family: var(--serif); font-size: clamp(20px, 1.9vw, 28px); line-height: 1.1; text-align: left; background: linear-gradient(transparent, rgba(15, 13, 11, .72)); pointer-events: none; }
+.m-badge figcaption.lb-only { display: none; }
