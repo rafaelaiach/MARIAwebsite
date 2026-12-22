@@ -293,6 +293,8 @@ def layout(*, title, description_text, path, body, cls="", jsonld=None, image=No
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>/* an old http:// link: move to the secure https:// address, once it answers (until "Enforce HTTPS" is ticked on GitHub Pages) */
+if(location.protocol==="http:"&&/mariaaiacharchitecte\.fr$/.test(location.hostname)){{fetch("https://"+location.host+"/robots.txt",{{mode:"no-cors",cache:"no-store"}}).then(function(){{location.replace("https://"+location.host+location.pathname+location.search+location.hash)}},function(){{}})}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.add("js")</script>
 <title>{E(title)}</title>
