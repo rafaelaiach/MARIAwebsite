@@ -697,6 +697,34 @@ LISZT = dict(file="remise-des-prix.jpg", badge="Premier prix · Institut Liszt",
 if (ROOT / "originaux" / "art" / "liszt-2026" / LISZT["file"]).exists():
     EXPO_ITEMS.insert(1, dict(art_work("liszt-2026", LISZT["file"], None, ""), badge=LISZT["badge"], details=LISZT["details"], alt=LISZT["alt"]))
 OLD_ART_ITEMS = items_of("copie-de-je-me-presente-1")
+# More drawings she sent (Dec. 2026), sown one by one among the older works ("Autres œuvres"), as she asked.
+# Same format as ART_EXPO["works"]. Left out: a second photo of the ginkgo leaves (already shown framed),
+# the pencil sketch of the sewing machine (the coloured one is shown) and a second photo of the sea view.
+ART_SOWN = dict(folder="dessins-2026-12-c", works=[
+    ("114.jpg", (255, 116, 1066, 1525), "Martin-pêcheur sur une branche en fleurs"),
+    ("105.jpg", None, "Une petite fille sous une machine à coudre Singer"),
+    ("115.jpg", None, "Chouette effraie, la tête penchée"),
+    ("112.jpg", (275, 245, 1010, 1460), "Chapelle sous la neige à Champagny-en-Vanoise"),
+    ("106.jpg", (360, 0, 1195, 1360), "Colibri sur un fil"),
+    ("116.jpg", None, "La gare de l'Est la nuit"),
+    ("101.jpg", (305, 122, 1130, 1545), "Casoar en dentelle blanche"),
+    ("108.jpg", (288, 215, 1053, 1540), "Un arbre aux fruits rouges sous la pleine lune"),
+    ("121.jpg", None, "Roitelet huppé sur une branche de sapin"),
+    ("107.jpg", (30, 0, 1388, 2000), "Gramophone"),
+    ("109.jpg", None, "Cacatoès rosalbins dans un tronc d'arbre"),
+    ("113.jpg", None, "Agapanthes au bord de la mer"),
+    ("104.jpg", (280, 208, 992, 1440), "Étourneau sur une branche de pin"),
+    ("117.jpg", None, "Église en bois debout dans la montagne, en Norvège"),
+    ("110.jpg", (240, 0, 1191, 1600), "Souimanga sur une fleur"),
+    ("111.jpg", None, "Coquelicot"),
+    ("120.jpg", (0, 190, 2000, 1500), "Chat couché"),
+    ("119.jpg", None, "Écrevisse colorée"),
+])
+_sown = [art_work(ART_SOWN["folder"], *w) for w in ART_SOWN["works"]]
+if _sown:   # one new drawing every few older works, from the start of the section to its end
+    step = max(1, len(OLD_ART_ITEMS) // len(_sown))
+    for k, it in enumerate(_sown):
+        OLD_ART_ITEMS.insert(min(len(OLD_ART_ITEMS), k * (step + 1) + 1), it)
 ART_ITEMS = [it for it in EXPO_ITEMS if not it.get("badge")] + RECENT_ITEMS + OLD_ART_ITEMS   # the homepage strip shows her newest works first
 if ART_ITEMS:
     strip = "".join(f'<li>{img(it, "(max-width:760px) 60vw, 22vw", alt=art_alt(it))}</li>' for it in ART_ITEMS[:14])

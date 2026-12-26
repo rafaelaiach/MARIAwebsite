@@ -57,6 +57,7 @@ Mettre les photos de Maria dans `originaux/art/<dossier>/`, puis les lister dans
 (texte lu par Google et les lecteurs d'écran, pas affiché). Les couleurs ne sont pas retouchées.
 Ordre sur la page Art et dans le bandeau de l'accueil : l'exposition du jardin partagé (`ART_EXPO`, avec ses vidéos dans `videos=`), puis les dessins récents
 (`ART_RECENT`), puis les anciennes œuvres du site Wix. Un même dessin photographié plusieurs fois n'est mis qu'une fois.
+`ART_SOWN` : des dessins semés un à un parmi les « Autres œuvres » (les plus anciennes), un toutes les cinq environ.
 Les nouveaux dessins sont glissés un peu partout dans `ART_RECENT` plutôt qu'en bloc. Un 5e élément `True` garde le cadre
 (ex. le portrait aux petits pois et son cadre doré) : le fond rouge autour est remplacé par la couleur de la page.
 
